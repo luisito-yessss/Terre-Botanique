@@ -9,3 +9,6 @@ Enable GitHub Pages from the `main` branch, root folder. This repository is inte
 ## Motion
 
 Scroll-triggered reveals use IntersectionObserver, with reduced-motion accessibility support. Product cards and editorial imagery use subtle hover movement and staged entrances.
+
+
+GitHub Pages source: GitHub Actions. Deployment is handled by `.github/workflows/pages.yml`.
