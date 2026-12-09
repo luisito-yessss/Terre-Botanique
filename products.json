@@ -4,8 +4,8 @@
   "products": [
     {
       "id": "tb-01",
-      "name": "Ocean Breeze",
-      "subtitle": "Eau de Parfum",
+      "name": "Fragancia 01",
+      "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/01.webp",
       "price": null,
@@ -15,7 +15,7 @@
     },
     {
       "id": "tb-02",
-      "name": "Moorish Oudh",
+      "name": "Plage d’Or",
       "subtitle": "Eau de Parfum",
       "description": "",
       "image": "assets/02.webp",
@@ -26,8 +26,8 @@
     },
     {
       "id": "tb-03",
-      "name": "Purple Mist",
-      "subtitle": "Eau de Parfum",
+      "name": "Fragancia 03",
+      "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/03.webp",
       "price": null,
@@ -37,7 +37,7 @@
     },
     {
       "id": "tb-04",
-      "name": "Rose Souterraine",
+      "name": "Ocean Breeze",
       "subtitle": "Eau de Parfum",
       "description": "",
       "image": "assets/04.webp",
@@ -48,7 +48,7 @@
     },
     {
       "id": "tb-05",
-      "name": "Plage d'Or",
+      "name": "Rose Souterraine",
       "subtitle": "Eau de Parfum",
       "description": "",
       "image": "assets/05.webp",
@@ -59,7 +59,7 @@
     },
     {
       "id": "tb-06",
-      "name": "Collection 06",
+      "name": "Fragancia 06",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/06.webp",
@@ -70,7 +70,7 @@
     },
     {
       "id": "tb-07",
-      "name": "Collection 07",
+      "name": "Fragancia 07",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/07.webp",
@@ -81,8 +81,8 @@
     },
     {
       "id": "tb-08",
-      "name": "Collection 08",
-      "subtitle": "Perfumería botánica",
+      "name": "Moorish Oudh",
+      "subtitle": "Eau de Parfum",
       "description": "",
       "image": "assets/08.webp",
       "price": null,
@@ -92,7 +92,7 @@
     },
     {
       "id": "tb-09",
-      "name": "Collection 09",
+      "name": "Fragancia 09",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/09.webp",
@@ -103,7 +103,7 @@
     },
     {
       "id": "tb-10",
-      "name": "Collection 10",
+      "name": "Fragancia 10",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/10.webp",
@@ -114,8 +114,8 @@
     },
     {
       "id": "tb-11",
-      "name": "Collection 11",
-      "subtitle": "Perfumería botánica",
+      "name": "Purple Mist",
+      "subtitle": "Eau de Parfum",
       "description": "",
       "image": "assets/11.webp",
       "price": null,
@@ -125,7 +125,7 @@
     },
     {
       "id": "tb-12",
-      "name": "Collection 12",
+      "name": "Fragancia 12",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/12.webp",
@@ -136,7 +136,7 @@
     },
     {
       "id": "tb-13",
-      "name": "Collection 13",
+      "name": "Fragancia 13",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/13.webp",
@@ -147,7 +147,7 @@
     },
     {
       "id": "tb-14",
-      "name": "Collection 14",
+      "name": "Fragancia 14",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/14.webp",
@@ -158,7 +158,7 @@
     },
     {
       "id": "tb-15",
-      "name": "Collection 15",
+      "name": "Fragancia 15",
       "subtitle": "Perfumería botánica",
       "description": "",
       "image": "assets/15.webp",
