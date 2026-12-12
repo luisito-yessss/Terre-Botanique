@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY")!;
   const shippingRate = Deno.env.get("STRIPE_SHIPPING_RATE_ID")!;
+  const shippingCountries = (Deno.env.get("SHIPPING_COUNTRIES") || "ES").split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)) as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection["allowed_countries"];
   if (!supabaseUrl || !serviceKey || !stripeKey) return json({ error: "Payment backend is not configured." }, 503, allowedOrigin);
   if (!shippingRate) return json({ error: "Shipping has not been configured by the store owner yet." }, 503, allowedOrigin);
 
@@ -117,7 +118,7 @@ Deno.serve(async (req) => {
         payment_method_types: ["card"],
         line_items: lineItems,
         billing_address_collection: "required",
-        shipping_address_collection: { allowed_countries: (Deno.env.get("SHIPPING_COUNTRIES") || "ES").split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)) },
+        shipping_address_collection: { allowed_countries: shippingCountries },
         shipping_options: [{ shipping_rate: shippingRate }],
       automatic_tax: { enabled: Deno.env.get("STRIPE_AUTOMATIC_TAX") === "true" },
         phone_number_collection: { enabled: true },
