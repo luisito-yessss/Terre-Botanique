@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.newsletter]
 verify_jwt = false
+
+[functions.resend-order-email]
+verify_jwt = true
