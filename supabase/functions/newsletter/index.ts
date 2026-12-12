@@ -15,6 +15,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const email = String(body?.email || "").trim().toLowerCase();
     const locale = ["fr", "es", "en"].includes(body?.locale) ? body.locale : "fr";
+    if (body?.consent !== true) return reply({ error: "Consent is required." }, 400, allowed);
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400, allowed);
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const { error } = await db.from("newsletter_subscribers").upsert({ email, locale, consented_at: new Date().toISOString() }, { onConflict: "email" });
