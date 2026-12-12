@@ -72,7 +72,13 @@ Deno.serve(async (req) => {
       } else if (event.type === "checkout.session.expired") {
         const session = event.data.object as Stripe.Checkout.Session;
         const orderId = session.metadata?.order_id || session.client_reference_id;
-        if (orderId) await supabase.from("orders").update({ payment_status: "expired" }).eq("id", orderId).eq("payment_status", "pending");
+        if (orderId) {
+          const { error: releaseError } = await supabase.rpc("release_order_stock", {
+            p_order_id: orderId,
+            p_terminal_status: "expired"
+          });
+          if (releaseError) throw releaseError;
+        }
       }
       await supabase.from("stripe_events").update({ processed_at: new Date().toISOString() }).eq("event_id", event.id);
       return new Response(JSON.stringify({ received: true, claimed: !!claimed }), { status: 200, headers: { "Content-Type": "application/json" } });
