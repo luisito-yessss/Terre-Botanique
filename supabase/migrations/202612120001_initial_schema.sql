@@ -188,8 +188,8 @@ begin
   return jsonb_build_object('already_paid', false, 'order_number', v_order.order_number);
 end;
 $$;
-revoke all on function public.finalize_paid_order(uuid,text,text,text,text,jsonb) from public, anon, authenticated;
-grant execute on function public.finalize_paid_order(uuid,text,text,text,text,jsonb) to service_role;
+revoke all on function public.finalize_paid_order(uuid,integer,text,text,text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.finalize_paid_order(uuid,integer,text,text,text,text,jsonb) to service_role;
 
 insert into public.products(id,name,subtitle,description,image_url,price,category,available,sort_order)
 values
