@@ -1,19 +1,18 @@
-
-name: Deploy Terre Botanique
+name: Deploy Terre Botanique storefront
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: terre-botanique-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -22,14 +21,53 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Expand and commit the full-stack source bundle once
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE="release/terre-botanique-fullstack.tar.gz"
+          if [[ -f "$BUNDLE" ]]; then
+            tar -xzf "$BUNDLE" -C .
+            rm -f "$BUNDLE"
+          fi
+          if [[ ! -f api-config.js ]]; then
+            printf '%s\\n' 'window.TB_CONFIG = window.TB_CONFIG || { apiBase: "" };' > api-config.js
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html product.html privacy.html terms.html shipping-returns.html api-config.js ADMIN-GUIDE.md worker scripts wrangler.template.jsonc .gitignore .assetsignore
+          git rm --ignore-unmatch "$BUNDLE"
+          if ! git diff --cached --quiet; then
+            git commit -m "Install Terre Botanique full-stack storefront source"
+            git push origin HEAD:main
+          fi
+      - name: Stage public storefront only
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf .site
+          mkdir -p .site/assets
+          cp index.html product.html privacy.html terms.html shipping-returns.html api-config.js products.json .site/
+          cp -R assets/. .site/assets/
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: .site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Deployment summary
+        run: |
+          {
+            echo "## Terre Botanique storefront deployed"
+            echo "- Public site: ${{ steps.deployment.outputs.page_url }}"
+            echo "- Full-stack source is tracked in the repository."
+            echo "- Private Worker code is excluded from the Pages artifact."
+            echo "- Checkout and Atelier stay safely disabled until the backend workflow is configured and deployed."
+          } >> "$GITHUB_STEP_SUMMARY"
