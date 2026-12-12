@@ -27,26 +27,44 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s index.html
-          test -s app.js
-          test -s backend-config.js
-          test -s products.json
-          test -s assets/logo.png
+          for file in index.html product.html privacy.html terms.html shipping-returns.html app.js backend-config.js products.json README-FRONTEND.txt assets/logo.png; do
+            test -s "$file"
+          done
           python3 -m json.tool products.json >/dev/null
           node --check app.js
           node --check backend-config.js
-      - name: Stage public storefront
+          for image in assets/01.webp assets/02.webp assets/03.webp assets/04.webp assets/05.webp assets/06.webp assets/07.webp assets/08.webp assets/09.webp assets/10.webp assets/11.webp assets/12.webp assets/13.webp assets/14.webp assets/15.webp; do
+            test -s "$image"
+          done
+      - name: Stage complete public frontend
         shell: bash
         run: |
           set -euo pipefail
           rm -rf .site
           mkdir -p .site/assets
-          cp index.html product.html app.js backend-config.js products.json .site/
+          cp index.html product.html privacy.html terms.html shipping-returns.html app.js backend-config.js products.json README-FRONTEND.txt .site/
           cp -R assets/. .site/assets/
+          touch .site/.nojekyll
           test -s .site/index.html
           test -s .site/product.html
-          test -s .site/app.js
+          test -s .site/privacy.html
+          test -s .site/terms.html
+          test -s .site/shipping-returns.html
           test -s .site/assets/logo.png
+      - name: Build downloadable frontend ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .site
+          zip -qr "$RUNNER_TEMP/terre-botanique-frontend.zip" .
+          test -s "$RUNNER_TEMP/terre-botanique-frontend.zip"
+      - name: Upload standalone frontend ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: terre-botanique-frontend
+          path: ${{ runner.temp }}/terre-botanique-frontend.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -61,6 +79,7 @@ jobs:
           {
             echo "## Terre Botanique storefront deployed"
             echo "- Public site: ${{ steps.deployment.outputs.page_url }}"
-            echo "- Supabase Edge Functions and database migrations remain in the repository source, not the public website."
-            echo "- The public frontend reads only the Supabase URL and anon key from backend-config.js."
+            echo "- A standalone frontend ZIP is attached to this workflow run as an artifact."
+            echo "- Supabase Edge Functions and database migrations remain in the repository source, not the public website ZIP."
+            echo "- Only the public Supabase URL and anon key belong in backend-config.js."
           } >> "$GITHUB_STEP_SUMMARY"
