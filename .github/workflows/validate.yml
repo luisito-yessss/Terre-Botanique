@@ -16,6 +16,8 @@ jobs:
         run: |
           node --check app.js
           node --check backend-config.js
+          python3 -c "import re,pathlib; s=pathlib.Path('product.html').read_text(); m=re.search(r'<script>(.*?)</script>',s,re.S); pathlib.Path('/tmp/product-page-inline.js').write_text(m.group(1) if m else '')"
+          node --check /tmp/product-page-inline.js
       - name: Validate product catalogue JSON
         run: python3 -m json.tool products.json > /dev/null
   edge-functions:
@@ -30,3 +32,4 @@ jobs:
           deno check supabase/functions/create-checkout/index.ts
           deno check supabase/functions/stripe-webhook/index.ts
           deno check supabase/functions/newsletter/index.ts
+          deno check supabase/functions/resend-order-email/index.ts
