@@ -23,25 +23,29 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Validate source files
+      - name: Validate public files
+        shell: bash
         run: |
           set -euo pipefail
+          test -s index.html
+          test -s app.js
+          test -s backend-config.js
+          test -s products.json
+          test -s assets/logo.png
+          python3 -m json.tool products.json >/dev/null
           node --check app.js
           node --check backend-config.js
-          python3 -m json.tool products.json > /dev/null
       - name: Stage public storefront
+        shell: bash
         run: |
           set -euo pipefail
           rm -rf .site
           mkdir -p .site/assets
           cp index.html app.js backend-config.js products.json .site/
           cp -R assets/. .site/assets/
-          for file in product.html privacy.html terms.html shipping-returns.html; do
-            if [[ -f "$file" ]]; then cp "$file" .site/; fi
-          done
-          touch .site/.nojekyll
-          echo "Public files staged:"
-          find .site -maxdepth 2 -type f | sort
+          test -s .site/index.html
+          test -s .site/app.js
+          test -s .site/assets/logo.png
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -56,7 +60,6 @@ jobs:
           {
             echo "## Terre Botanique storefront deployed"
             echo "- Public site: ${{ steps.deployment.outputs.page_url }}"
-            echo "- Frontend source, original product photography and public configuration are included."
-            echo "- Private Supabase migrations and Edge Functions are not published as public website assets."
-            echo "- Checkout remains inactive until the owner's Supabase and Stripe configuration is completed."
+            echo "- Supabase Edge Functions and database migrations remain in the repository source, not the public website."
+            echo "- The public frontend reads only the Supabase URL and anon key from backend-config.js."
           } >> "$GITHUB_STEP_SUMMARY"
