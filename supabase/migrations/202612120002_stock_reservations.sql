@@ -6,7 +6,7 @@ create table if not exists public.inventory_reservations (
   product_id text references public.products(id) on delete set null,
   quantity integer not null check (quantity between 1 and 10),
   status text not null default 'reserved' check (status in ('reserved','committed','released')),
-  expires_at timestamptz not null default (now() + interval '30 minutes'),
+  expires_at timestamptz not null default (now() + interval '40 minutes'),
   created_at timestamptz not null default now(),
   unique (order_id, product_id)
 );
@@ -142,7 +142,7 @@ begin
     end if;
 
     insert into public.inventory_reservations(order_id, product_id, quantity, status, expires_at)
-    values (p_order_id, v_item.product_id, v_item.quantity, 'reserved', now() + interval '30 minutes');
+    values (p_order_id, v_item.product_id, v_item.quantity, 'reserved', now() + interval '40 minutes');
   end loop;
 end;
 $$;
