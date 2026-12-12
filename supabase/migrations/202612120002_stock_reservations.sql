@@ -94,7 +94,7 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended(p_order_id::text, 0));
 
-  -- Release abandoned 30-minute reservations whenever a new checkout is started.
+  -- Release abandoned 40-minute reservations whenever a new checkout is started.
   for v_item in
     select distinct order_id
     from public.inventory_reservations
