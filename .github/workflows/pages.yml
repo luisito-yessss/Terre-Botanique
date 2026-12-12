@@ -35,8 +35,11 @@ jobs:
           fi
           BUNDLE="release/terre-botanique-fullstack.tar.xz"
           if [[ -f "$BUNDLE" ]]; then
-            tar -tJf "$BUNDLE" >/dev/null
+            echo "=== ARCHIVE FILES ==="
+            tar -tJf "$BUNDLE" | sed -n "1,160p"
+            echo "=== TOP LEVEL AFTER EXTRACT ==="
             tar -xJf "$BUNDLE" -C .
+            find . -maxdepth 3 -type f | sort | sed -n "1,180p"
             rm -rf release/parts "$BUNDLE"
           fi
           if [[ ! -f api-config.js ]]; then
@@ -44,7 +47,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html product.html privacy.html terms.html shipping-returns.html api-config.js ADMIN-GUIDE.md DEPLOYMENT-STATUS.md worker scripts wrangler.template.jsonc .gitignore .assetsignore .github/workflows
+          git add -A
           git rm --ignore-unmatch "$BUNDLE"
           if ! git diff --cached --quiet; then
             git commit -m "Install Terre Botanique full-stack storefront source"
@@ -56,7 +59,8 @@ jobs:
           set -euo pipefail
           rm -rf .site
           mkdir -p .site/assets
-          cp index.html product.html privacy.html terms.html shipping-returns.html api-config.js products.json .site/
+          cp index.html app.js backend-config.js products.json .site/
+          for file in product.html privacy.html terms.html shipping-returns.html; do if [[ -f "$file" ]]; then cp "$file" .site/; fi; done
           cp -R assets/. .site/assets/
       - name: Setup Pages
         uses: actions/configure-pages@v5
