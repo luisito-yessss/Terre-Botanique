@@ -13,7 +13,7 @@ Le site GitHub Pages est statique. Le dépôt contient maintenant le code du bac
 
 ## 1. Créer le projet Supabase du propriétaire
 1. Créer un projet Supabase appartenant à Leo / à l'entreprise.
-2. Dans le projet, ouvrir le SQL Editor et exécuter entièrement supabase/migrations/202612120001_initial_schema.sql. La migration crée les tables, les règles RLS, le stockage public des images et le catalogue initial des 15 créations.
+2. Dans le projet, ouvrir le SQL Editor et exécuter entièrement supabase/migrations/202612120001_initial_schema.sql. La migration crée les tables, les règles RLS, le stockage public des images et vidéos de campagne et le catalogue initial des 15 créations.
 3. Dans Authentication → Users, créer l'utilisateur propriétaire avec l'adresse e-mail de Leo et un mot de passe solide. Ne pas activer l'inscription publique.
 4. Dans le SQL Editor, autoriser uniquement ce compte comme administrateur (remplacer l'adresse entre apostrophes par l'adresse du compte créé) :
 
@@ -74,7 +74,7 @@ Le checkout collecte l'adresse de facturation, l'adresse de livraison en Espagne
 ## 5. Contrôles de sécurité et test de bout en bout
 - L'administrateur doit se connecter dans l'Atelier avec son compte Auth. Un compte sans entrée dans public.admin_users est refusé.
 - Ne pas réutiliser un ancien mot de passe communiqué dans une conversation. Créer un nouveau mot de passe et le garder privé.
-- Tester la création d'une fragrance, le changement de prix, l'upload d'une image, la publication d'un texte d'accueil et la visibilité sur un autre navigateur / appareil.
+- Tester la création d'une fragrance, le changement de prix, l'upload d'une image et d'une vidéo de campagne, la publication d'un texte d'accueil et la visibilité sur un autre navigateur / appareil.
 - Tester une commande avec Stripe en mode test : panier multi-produits, livraison, paiement réussi, commande dans l'Atelier, déduction du stock, courriel du client et notification propriétaire.
 - Tester un paiement abandonné et vérifier qu'il n'est pas marqué comme payé.
 - Vérifier les logs des Edge Functions et les événements Stripe avant d'utiliser les clés live.
