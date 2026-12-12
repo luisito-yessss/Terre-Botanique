@@ -60,12 +60,19 @@ Deno.serve(async (req) => {
           if (resendKey && emailFrom && (ownerEmail || order.customer_email)) {
             const rows = (order.order_items || []).map((item: any) => "<tr><td style='padding:8px;border-bottom:1px solid #ddd'>" + escapeHtml(item.product_name) + " × " + item.quantity + "</td><td style='padding:8px;text-align:right;border-bottom:1px solid #ddd'>" + money(item.line_total) + "</td></tr>").join("");
             const shippingText = address ? [address.name, address.address.line1, address.address.line2, address.address.postal_code, address.address.city, address.address.country].filter(Boolean).join(", ") : "No shipping address";
-            const html = "<div style='font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#39251f'><h1 style='font-family:Georgia,serif'>Terre Botanique</h1><h2>Order " + escapeHtml(order.order_number) + "</h2><p>Thank you for your order.</p><table style='width:100%;border-collapse:collapse'>" + rows + "</table><p><strong>Total: " + money(order.amount_total) + "</strong></p><h3>Delivery details</h3><p>" + escapeHtml(shippingText) + "</p><p>Contact: " + escapeHtml(order.customer_email || "") + " · " + escapeHtml(order.customer_phone || "") + "</p></div>";
+            const locale = ["fr","es","en"].includes(session.metadata?.locale || "") ? session.metadata!.locale! : "fr";
+            const labels = {
+              fr: { thanks: "Merci pour votre commande.", total: "Total", delivery: "Adresse de livraison", contact: "Contact", customerSubject: "Votre commande Terre Botanique — ", ownerSubject: "Nouvelle commande payée — " },
+              es: { thanks: "Gracias por tu pedido.", total: "Total", delivery: "Dirección de entrega", contact: "Contacto", customerSubject: "Tu pedido Terre Botanique — ", ownerSubject: "Nuevo pedido pagado — " },
+              en: { thanks: "Thank you for your order.", total: "Total", delivery: "Delivery address", contact: "Contact", customerSubject: "Your Terre Botanique order — ", ownerSubject: "New paid order — " }
+            }[locale];
+            const html = "<div style='font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#39251f'><h1 style='font-family:Georgia,serif'>Terre Botanique</h1><h2>Order " + escapeHtml(order.order_number) + "</h2><p>" + labels.thanks + "</p><table style='width:100%;border-collapse:collapse'>" + rows + "</table><p><strong>" + labels.total + ": " + money(order.amount_total) + "</strong></p><h3>" + labels.delivery + "</h3><p>" + escapeHtml(shippingText) + "</p><p>" + labels.contact + ": " + escapeHtml(order.customer_email || "") + " · " + escapeHtml(order.customer_phone || "") + "</p></div>";
             const attempts = [];
-            if (order.customer_email) attempts.push(sendEmail(order.customer_email, "Votre commande Terre Botanique — " + order.order_number, html));
-            if (ownerEmail) attempts.push(sendEmail(ownerEmail, "Nouvelle commande payée — " + order.order_number, html));
+            if (order.customer_email) attempts.push(sendEmail(order.customer_email, labels.customerSubject + order.order_number, html));
+            if (ownerEmail) attempts.push(sendEmail(ownerEmail, labels.ownerSubject + order.order_number, html));
             const results = await Promise.allSettled(attempts);
             emailStatus = results.every(r => r.status === "fulfilled") ? "sent" : "failed";
+            if (results.some(r => r.status === "rejected")) throw new Error("One or more order emails failed; retrying the signed Stripe webhook.");
           }
           await supabase.from("orders").update({ email_status: emailStatus }).eq("id", orderId);
         }
