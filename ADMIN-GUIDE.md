@@ -12,7 +12,7 @@ Dans Le catalogue, Leo peut créer une création, modifier les noms en français
 Dans La page d'accueil, personnaliser le titre, le texte du hero, l'histoire, le bandeau d'annonce dans les trois langues et l'image de campagne. Enregistrer publie les changements à l'échelle du site.
 
 ## Commandes
-Les commandes apparaissent après confirmation du paiement par le webhook Stripe. Leo peut consulter le numéro de commande, les articles, le total payé, les coordonnées de livraison et mettre à jour le statut de préparation / expédition.
+Les commandes apparaissent après confirmation du paiement par le webhook Stripe. Leo peut consulter le numéro de commande, les articles, le total payé, les coordonnées de livraison et mettre à jour le statut de préparation / expédition. Le statut d'envoi d'e-mail apparaît aussi dans chaque fiche. Pour une commande payée, « Renvoyer le reçu » renvoie la confirmation au client et la notification détaillée à l'adresse propriétaire configurée dans Supabase.
 
 ## Mise en service
 Le backend nécessite la configuration Supabase et Stripe. Tant que les secrets de service et le tarif d'expédition ne sont pas renseignés, le bouton de paiement reste inactif ou le serveur refuse de créer une session. Voir SUPABASE-SETUP.md pour le guide complet.
