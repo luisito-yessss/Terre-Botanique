@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
               fr: { thanks: "Merci pour votre commande.", total: "Total", delivery: "Adresse de livraison", contact: "Contact", customerSubject: "Votre commande Terre Botanique — ", ownerSubject: "Nouvelle commande payée — " },
               es: { thanks: "Gracias por tu pedido.", total: "Total", delivery: "Dirección de entrega", contact: "Contacto", customerSubject: "Tu pedido Terre Botanique — ", ownerSubject: "Nuevo pedido pagado — " },
               en: { thanks: "Thank you for your order.", total: "Total", delivery: "Delivery address", contact: "Contact", customerSubject: "Your Terre Botanique order — ", ownerSubject: "New paid order — " }
-            }[locale];
+            }[locale as "fr" | "es" | "en"]!;
             const html = "<div style='font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#39251f'><h1 style='font-family:Georgia,serif'>Terre Botanique</h1><h2>Order " + escapeHtml(order.order_number) + "</h2><p>" + labels.thanks + "</p><table style='width:100%;border-collapse:collapse'>" + rows + "</table><p><strong>" + labels.total + ": " + money(order.amount_total) + "</strong></p><h3>" + labels.delivery + "</h3><p>" + escapeHtml(shippingText) + "</p><p>" + labels.contact + ": " + escapeHtml(order.customer_email || "") + " · " + escapeHtml(order.customer_phone || "") + "</p></div>";
             const attempts = [];
             if (order.customer_email) attempts.push(sendEmail(order.customer_email, labels.customerSubject + order.order_number, html));
