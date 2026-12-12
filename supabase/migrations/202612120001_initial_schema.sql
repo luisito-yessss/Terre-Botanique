@@ -246,6 +246,23 @@ grant update(fulfillment_status) on public.orders to authenticated;
 grant all on public.products, public.site_settings, public.orders, public.order_items, public.newsletter_subscribers, public.stripe_events, public.admin_users to service_role;
 grant usage, select on sequence public.order_number_seq to service_role;
 
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('campaign-media','campaign-media',true,52428800,array['video/mp4','video/webm'])
+on conflict (id) do update set public=true,file_size_limit=52428800,allowed_mime_types=array['video/mp4','video/webm'];
+drop policy if exists "Public can view campaign media" on storage.objects;
+create policy "Public can view campaign media" on storage.objects
+for select to anon, authenticated using (bucket_id='campaign-media');
+drop policy if exists "Admins upload campaign media" on storage.objects;
+create policy "Admins upload campaign media" on storage.objects
+for insert to authenticated with check (bucket_id='campaign-media' and public.is_admin());
+drop policy if exists "Admins update campaign media" on storage.objects;
+create policy "Admins update campaign media" on storage.objects
+for update to authenticated using (bucket_id='campaign-media' and public.is_admin()) with check (bucket_id='campaign-media' and public.is_admin());
+drop policy if exists "Admins delete campaign media" on storage.objects;
+create policy "Admins delete campaign media" on storage.objects
+for delete to authenticated using (bucket_id='campaign-media' and public.is_admin());
+
 create index if not exists products_public_sort_idx on public.products(available,sort_order);
 create index if not exists orders_created_idx on public.orders(created_at desc);
 create index if not exists orders_payment_status_idx on public.orders(payment_status,fulfillment_status);
