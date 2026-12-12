@@ -47,6 +47,7 @@ Deno.serve(async (req) => {
       }
       normalized.set(item.product_id, (normalized.get(item.product_id) || 0) + item.quantity);
     }
+    for (const quantity of normalized.values()) { if (quantity > 10) return json({ error: "Each product is limited to 10 units per order." }, 400, allowedOrigin); }
     const ids = Array.from(normalized.keys());
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data: products, error: productError } = await supabase.from("products").select("id,name,description,image_url,price,available,stock").in("id", ids);
@@ -97,24 +98,46 @@ Deno.serve(async (req) => {
       throw itemsError;
     }
 
+    const reservationItems = Array.from(normalized.entries()).map(([product_id, quantity]) => ({ product_id, quantity }));
+    const { error: reservationError } = await supabase.rpc("reserve_order_stock", {
+      p_order_id: order.id,
+      p_items: reservationItems
+    });
+    if (reservationError) {
+      await supabase.from("orders").update({ payment_status: "failed" }).eq("id", order.id);
+      return json({ error: reservationError.message || "Inventory could not be reserved. Please refresh your basket." }, 409, allowedOrigin);
+    }
+
     const stripe = new Stripe(stripeKey, { httpClient: Stripe.createFetchHttpClient() });
     const base = siteUrl.endsWith("/") ? siteUrl : siteUrl + "/";
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
-      line_items: lineItems,
-      billing_address_collection: "required",
-      shipping_address_collection: { allowed_countries: ["ES"] },
-      shipping_options: [{ shipping_rate: shippingRate }],
-      phone_number_collection: { enabled: true },
-      customer_creation: "always",
-      client_reference_id: order.id,
-      metadata: { order_id: order.id, order_number: order.order_number, locale },
-      success_url: base + "?checkout=success&order_id=" + encodeURIComponent(order.id),
-      cancel_url: base + "?checkout=cancel&order_id=" + encodeURIComponent(order.id)
-    });
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        payment_method_types: ["card"],
+        line_items: lineItems,
+        billing_address_collection: "required",
+        shipping_address_collection: { allowed_countries: ["ES"] },
+        shipping_options: [{ shipping_rate: shippingRate }],
+        phone_number_collection: { enabled: true },
+        customer_creation: "always",
+        expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+        client_reference_id: order.id,
+        metadata: { order_id: order.id, order_number: order.order_number, locale },
+        success_url: base + "?checkout=success&order_id=" + encodeURIComponent(order.id),
+        cancel_url: base + "?checkout=cancel&order_id=" + encodeURIComponent(order.id)
+      });
+    } catch (stripeError) {
+      await supabase.rpc("release_order_stock", { p_order_id: order.id, p_terminal_status: "failed" });
+      throw stripeError;
+    }
+
     const { error: sessionError } = await supabase.from("orders").update({ checkout_session_id: session.id }).eq("id", order.id);
-    if (sessionError) throw sessionError;
+    if (sessionError) {
+      try { await stripe.checkout.sessions.expire(session.id); } catch (expireError) { console.error("Could not expire orphaned Checkout session:", expireError); }
+      await supabase.rpc("release_order_stock", { p_order_id: order.id, p_terminal_status: "failed" });
+      throw sessionError;
+    }
     return json({ url: session.url, orderNumber: order.order_number }, 200, allowedOrigin);
   } catch (error) {
     console.error("create-checkout:", error);
