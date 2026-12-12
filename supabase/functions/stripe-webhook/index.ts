@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
           const address = shipping?.address ? { name: shipping.name, phone: details?.phone, address: shipping.address } : null;
           const { error: finalizeError } = await supabase.rpc("finalize_paid_order", {
             p_order_id: orderId,
+            p_amount_total: session.amount_total ?? session.amount_subtotal ?? 0,
             p_stripe_session_id: session.id,
             p_customer_email: details?.email || session.customer_email,
             p_customer_name: details?.name || shipping?.name,
