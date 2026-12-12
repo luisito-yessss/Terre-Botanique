@@ -6,7 +6,7 @@ L'Atelier est maintenant un panneau d'administration connecté à Supabase. Il n
 Ouvrir la boutique, choisir Atelier, puis se connecter avec le compte propriétaire créé dans Supabase Auth. Ce compte doit être ajouté à la table public.admin_users par le propriétaire du projet. Les visiteurs et les comptes ordinaires n'ont pas accès aux fonctions d'administration.
 
 ## Catalogue
-Dans Le catalogue, Leo peut créer une création, modifier les noms en français / espagnol / anglais, les descriptions, le type, la catégorie, le prix, la disponibilité, le stock côté base de données et la photographie. Enregistrer publie immédiatement la mise à jour pour les visiteurs. Les données sont stockées dans Supabase, pas uniquement dans le navigateur.
+Dans Le catalogue, Leo peut créer une création, modifier les noms en français / espagnol / anglais, les descriptions, le type, la catégorie, le prix, la disponibilité, le stock côté base de données et la photographie ou une vidéo de campagne MP4 / WebM pour le hero. Enregistrer publie immédiatement la mise à jour pour les visiteurs. Les données sont stockées dans Supabase, pas uniquement dans le navigateur.
 
 ## Page d'accueil
 Dans La page d'accueil, personnaliser le titre, le texte du hero, l'histoire, le bandeau d'annonce dans les trois langues et l'image de campagne. Enregistrer publie les changements à l'échelle du site.
