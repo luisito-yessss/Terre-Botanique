@@ -69,7 +69,7 @@ Dans le compte Stripe du propriétaire :
 6. Copier le secret de signature fourni par Stripe dans STRIPE_WEBHOOK_SECRET.
 7. Activer les reçus de paiement dans les paramètres e-mail Stripe. Les courriels personnalisés de confirmation et les détails destinés au propriétaire passent par Resend ; l'expéditeur doit être vérifié.
 
-Le checkout collecte l'adresse de facturation, l'adresse de livraison en Espagne et le numéro de téléphone. Il utilise un tarif d'expédition Stripe choisi par le propriétaire. Les taxes, le régime de TVA et l'éventuelle facturation doivent être vérifiés par le propriétaire / son comptable dans Stripe avant l'ouverture des ventes.
+Le checkout collecte l'adresse de facturation, l'adresse de livraison pour les pays listés dans `SHIPPING_COUNTRIES` (Espagne uniquement par défaut) et le numéro de téléphone. Il utilise un tarif d'expédition Stripe choisi par le propriétaire. Les taxes, le régime de TVA et l'éventuelle facturation doivent être vérifiés par le propriétaire / son comptable dans Stripe avant l'ouverture des ventes.
 
 ## 5. Contrôles de sécurité et test de bout en bout
 - L'administrateur doit se connecter dans l'Atelier avec son compte Auth. Un compte sans entrée dans public.admin_users est refusé.
