@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
   group: terre-botanique-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -23,45 +23,25 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Expand and commit the full-stack source bundle once
-        shell: bash
+      - name: Validate source files
         run: |
           set -euo pipefail
-          mkdir -p release
-          if compgen -G "release/parts/*.b64" > /dev/null; then
-            cat release/parts/*.b64 | base64 -d > release/terre-botanique-fullstack.tar.xz
-          fi
-          BUNDLE="release/terre-botanique-fullstack.tar.xz"
-          if [[ -f "$BUNDLE" ]]; then
-            echo "=== ARCHIVE FILES ==="
-            tar -tJf "$BUNDLE" | sed -n "1,160p"
-            echo "=== TOP LEVEL AFTER EXTRACT ==="
-            tar -xJf "$BUNDLE" -C .
-            find . -maxdepth 3 -type f | sort | sed -n "1,180p"
-            rm -rf release/parts "$BUNDLE"
-          fi
-          if [[ ! -f api-config.js ]]; then
-            printf '%s\\n' 'window.TB_CONFIG = window.TB_CONFIG || { apiBase: "" };' > api-config.js
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git rm --ignore-unmatch "$BUNDLE"
-          if ! git diff --cached --quiet; then
-            git commit -m "Install Terre Botanique full-stack storefront source"
-            git push origin HEAD:main
-          fi
-      - name: Stage public storefront only
-        shell: bash
+          node --check app.js
+          node --check backend-config.js
+          python3 -m json.tool products.json > /dev/null
+      - name: Stage public storefront
         run: |
           set -euo pipefail
           rm -rf .site
           mkdir -p .site/assets
           cp index.html app.js backend-config.js products.json .site/
-          for file in product.html privacy.html terms.html shipping-returns.html; do if [[ -f "$file" ]]; then cp "$file" .site/; fi; done
           cp -R assets/. .site/assets/
+          for file in product.html privacy.html terms.html shipping-returns.html; do
+            if [[ -f "$file" ]]; then cp "$file" .site/; fi
+          done
+          touch .site/.nojekyll
+          echo "Public files staged:"
+          find .site -maxdepth 2 -type f | sort
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -76,7 +56,7 @@ jobs:
           {
             echo "## Terre Botanique storefront deployed"
             echo "- Public site: ${{ steps.deployment.outputs.page_url }}"
-            echo "- Full-stack source is tracked in the repository."
-            echo "- Private Worker code is excluded from the Pages artifact."
-            echo "- Backend checkout and owner management remain disabled until account secrets are configured."
+            echo "- Frontend source, original product photography and public configuration are included."
+            echo "- Private Supabase migrations and Edge Functions are not published as public website assets."
+            echo "- Checkout remains inactive until the owner's Supabase and Stripe configuration is completed."
           } >> "$GITHUB_STEP_SUMMARY"
