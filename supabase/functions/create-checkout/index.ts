@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       automatic_tax: { enabled: Deno.env.get("STRIPE_AUTOMATIC_TAX") === "true" },
         phone_number_collection: { enabled: true },
         customer_creation: "always",
-        expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+        expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
         client_reference_id: order.id,
         metadata: { order_id: order.id, order_number: order.order_number, locale },
         success_url: base + "?checkout=success&order=" + encodeURIComponent(order.order_number),
