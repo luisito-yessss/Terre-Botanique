@@ -117,14 +117,15 @@ Deno.serve(async (req) => {
         payment_method_types: ["card"],
         line_items: lineItems,
         billing_address_collection: "required",
-        shipping_address_collection: { allowed_countries: ["ES"] },
+        shipping_address_collection: { allowed_countries: (Deno.env.get("SHIPPING_COUNTRIES") || "ES").split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z]{2}$/.test(x)) },
         shipping_options: [{ shipping_rate: shippingRate }],
+      automatic_tax: { enabled: Deno.env.get("STRIPE_AUTOMATIC_TAX") === "true" },
         phone_number_collection: { enabled: true },
         customer_creation: "always",
         expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
         client_reference_id: order.id,
         metadata: { order_id: order.id, order_number: order.order_number, locale },
-        success_url: base + "?checkout=success&order_id=" + encodeURIComponent(order.id),
+        success_url: base + "?checkout=success&order=" + encodeURIComponent(order.order_number),
         cancel_url: base + "?checkout=cancel&order_id=" + encodeURIComponent(order.id)
       });
     } catch (stripeError) {
