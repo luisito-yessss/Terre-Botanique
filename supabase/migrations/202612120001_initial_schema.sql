@@ -13,7 +13,7 @@ as $$
   select exists(select 1 from public.admin_users where user_id = auth.uid());
 $$;
 revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
 
 create table if not exists public.products (
   id text primary key default gen_random_uuid()::text,
@@ -132,8 +132,10 @@ drop policy if exists "Admins read newsletter subscribers" on public.newsletter_
 create policy "Admins read newsletter subscribers" on public.newsletter_subscribers
 for select to authenticated using (public.is_admin());
 
+drop function if exists public.finalize_paid_order(uuid,text,text,text,text,jsonb);
 create or replace function public.finalize_paid_order(
   p_order_id uuid,
+  p_amount_total integer,
   p_stripe_session_id text,
   p_customer_email text,
   p_customer_name text,
@@ -174,6 +176,7 @@ begin
 
   update public.orders
   set payment_status = 'paid',
+      amount_total = greatest(coalesce(p_amount_total, amount_subtotal), amount_subtotal),
       checkout_session_id = p_stripe_session_id,
       customer_email = coalesce(p_customer_email, customer_email),
       customer_name = coalesce(p_customer_name, customer_name),
@@ -232,6 +235,16 @@ for update to authenticated using (bucket_id='product-images' and public.is_admi
 drop policy if exists "Admins delete product imagery" on storage.objects;
 create policy "Admins delete product imagery" on storage.objects
 for delete to authenticated using (bucket_id='product-images' and public.is_admin());
+
+
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products, public.site_settings to anon, authenticated;
+grant insert, update, delete on public.products, public.site_settings to authenticated;
+grant select on public.orders, public.order_items, public.newsletter_subscribers to authenticated;
+revoke update on public.orders from authenticated;
+grant update(fulfillment_status) on public.orders to authenticated;
+grant all on public.products, public.site_settings, public.orders, public.order_items, public.newsletter_subscribers, public.stripe_events, public.admin_users to service_role;
+grant usage, select on sequence public.order_number_seq to service_role;
 
 create index if not exists products_public_sort_idx on public.products(available,sort_order);
 create index if not exists orders_created_idx on public.orders(created_at desc);
