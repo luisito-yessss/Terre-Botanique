@@ -41,9 +41,10 @@ jobs:
           set -euo pipefail
           rm -rf .site
           mkdir -p .site/assets
-          cp index.html app.js backend-config.js products.json .site/
+          cp index.html product.html app.js backend-config.js products.json .site/
           cp -R assets/. .site/assets/
           test -s .site/index.html
+          test -s .site/product.html
           test -s .site/app.js
           test -s .site/assets/logo.png
       - name: Setup Pages
