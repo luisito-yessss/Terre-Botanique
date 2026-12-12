@@ -5,7 +5,7 @@
 - Atelier propriétaire avec authentification Supabase, édition du catalogue, prix, disponibilité, descriptions, catégories et téléversement d'images.
 - Publication partagée par base de données : les changements ne restent pas uniquement dans le navigateur.
 - Dossier de commandes alimenté par Stripe, suivi de préparation / expédition.
-- Fonctions serveur pour créer une session Stripe Checkout, valider les paiements par webhook, mettre à jour le stock et envoyer des courriels.
+- Fonctions serveur pour créer une session Stripe Checkout, réserver le stock de façon atomique, valider les paiements par webhook, envoyer les confirmations et permettre au propriétaire de les renvoyer en cas d'échec.
 - Inscription à la newsletter avec consentement explicite.
 
 ## Important : l'infrastructure doit encore être raccordée
@@ -13,7 +13,7 @@ Le site GitHub Pages est statique. Le dépôt contient maintenant le code du bac
 
 ## 1. Créer le projet Supabase du propriétaire
 1. Créer un projet Supabase appartenant à Leo / à l'entreprise.
-2. Dans le projet, ouvrir le SQL Editor et exécuter entièrement supabase/migrations/202612120001_initial_schema.sql. La migration crée les tables, les règles RLS, le stockage public des images et vidéos de campagne et le catalogue initial des 15 créations.
+2. Dans le projet, ouvrir le SQL Editor et exécuter entièrement `supabase/migrations/202612120001_initial_schema.sql`, puis `supabase/migrations/202612120002_stock_reservations.sql`. La première migration crée les tables, les règles RLS, le stockage public des images et vidéos de campagne et le catalogue initial des 15 créations. La seconde ajoute les réservations atomiques de stock pour empêcher la vente simultanée du dernier article.
 3. Dans Authentication → Users, créer l'utilisateur propriétaire avec l'adresse e-mail de Leo et un mot de passe solide. Ne pas activer l'inscription publique.
 4. Dans le SQL Editor, autoriser uniquement ce compte comme administrateur (remplacer l'adresse entre apostrophes par l'adresse du compte créé) :
 
@@ -40,6 +40,7 @@ Installer la Supabase CLI sur un ordinateur autorisé par le propriétaire, puis
     supabase functions deploy create-checkout --no-verify-jwt
     supabase functions deploy stripe-webhook --no-verify-jwt
     supabase functions deploy newsletter --no-verify-jwt
+    supabase functions deploy resend-order-email
 
 La migration peut être exécutée dans le SQL Editor comme ci-dessus. Si l'équipe préfère gérer les migrations depuis la CLI, utiliser supabase db push au lieu de coller le SQL manuellement.
 
@@ -50,7 +51,7 @@ Les prix sont définis par Leo dans l'Atelier. Le backend crée une vraie sessio
 
 Dans le compte Stripe du propriétaire :
 1. Utiliser d'abord les clés de test sk_test_... et tester le parcours complet.
-2. Créer et décider le tarif réel d'expédition pour l'Espagne. Le backend exige un Stripe Shipping Rate ID et ne lance pas un paiement si celui-ci manque. Il ne faut pas inventer ni supposer des frais de port gratuits.
+2. Créer et décider le tarif réel d'expédition pour l'Espagne. Le backend exige un Stripe Shipping Rate ID et ne lance pas un paiement si celui-ci manque. Chaque session de paiement expire après 35 minutes ; le stock est réservé pendant 40 minutes et revient automatiquement au catalogue lorsque Stripe confirme l'expiration ou que la création de session échoue. Il ne faut pas inventer ni supposer des frais de port gratuits.
 3. Définir les secrets serveur suivants dans Supabase Edge Functions → Secrets :
 
    - SITE_URL = https://luisito-yessss.github.io/Terre-Botanique/
@@ -75,7 +76,7 @@ Le checkout collecte l'adresse de facturation, l'adresse de livraison pour les p
 - L'administrateur doit se connecter dans l'Atelier avec son compte Auth. Un compte sans entrée dans public.admin_users est refusé.
 - Ne pas réutiliser un ancien mot de passe communiqué dans une conversation. Créer un nouveau mot de passe et le garder privé.
 - Tester la création d'une fragrance, le changement de prix, l'upload d'une image et d'une vidéo de campagne, la publication d'un texte d'accueil et la visibilité sur un autre navigateur / appareil.
-- Tester une commande avec Stripe en mode test : panier multi-produits, livraison, paiement réussi, commande dans l'Atelier, déduction du stock, courriel du client et notification propriétaire.
+- Tester une commande avec Stripe en mode test : panier multi-produits, livraison, paiement réussi, commande dans l'Atelier, réservation puis validation du stock, courriel du client et notification propriétaire. Dans l'Atelier, tester aussi le bouton « Renvoyer le reçu » d'une commande payée.
 - Tester un paiement abandonné et vérifier qu'il n'est pas marqué comme payé.
 - Vérifier les logs des Edge Functions et les événements Stripe avant d'utiliser les clés live.
 
