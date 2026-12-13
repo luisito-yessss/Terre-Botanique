@@ -5,6 +5,10 @@
 alter table public.products
   add column if not exists story jsonb not null default '{}'::jsonb,
   add column if not exists notes jsonb not null default '{}'::jsonb,
+  add column if not exists ingredients jsonb not null default '{}'::jsonb,
+  add column if not exists usage jsonb not null default '{}'::jsonb,
+  add column if not exists size_ml numeric(8,2),
+  add column if not exists concentration text,
   add column if not exists mood text,
   add column if not exists occasion text,
   add column if not exists tags text[] not null default '{}'::text[];
@@ -23,6 +27,9 @@ begin
       add constraint orders_locale_supported check (locale in ('fr','es','en'));
   end if;
 end $$;
+
+alter table public.products drop constraint if exists products_size_ml_positive;
+alter table public.products add constraint products_size_ml_positive check (size_ml is null or size_ml > 0);
 
 create index if not exists products_mood_idx on public.products(mood);
 create index if not exists products_occasion_idx on public.products(occasion);
