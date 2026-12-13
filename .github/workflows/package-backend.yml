@@ -1,0 +1,43 @@
+name: Package Terre Botanique backend
+on:
+  push:
+    branches: ["package/backend-download"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble backend-only bundle
+        run: |
+          mkdir -p backend-package
+          cp -R supabase backend-package/
+          cp SUPABASE-SETUP.md backend-package/
+          cp ADMIN-GUIDE.md backend-package/
+          cat > backend-package/README-BACKEND.txt <<'EOF'
+          TERRE BOTANIQUE — BACKEND PACKAGE
+
+          Contents:
+          - supabase/config.toml: Supabase project and Edge Function configuration.
+          - supabase/migrations/: database schema and seed migrations.
+          - supabase/functions/: server-side Edge Functions.
+          - supabase/.env.example: names and placeholders for server-side secrets.
+          - SUPABASE-SETUP.md: full setup and deployment instructions.
+          - ADMIN-GUIDE.md: owner Atelier guide.
+
+          This package contains source code only. It does not contain a live Supabase project,
+          API keys, Stripe credentials, Resend credentials, database passwords or customer data.
+
+          Read SUPABASE-SETUP.md before deploying. Apply migrations in numeric order.
+          Never put service-role, Stripe secret or Resend keys in public frontend files.
+          EOF
+          zip -r terre-botanique-backend.zip backend-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terre-botanique-backend
+          path: terre-botanique-backend.zip
+          if-no-files-found: error
+          retention-days: 30
