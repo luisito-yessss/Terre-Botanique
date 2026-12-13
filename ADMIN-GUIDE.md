@@ -8,7 +8,7 @@ Open the store and use the Atelier entry point. The rebuilt frontend uses a user
 A successful sign-in also checks the user's membership in `public.admin_users`. An Auth account that is not explicitly authorised is not an Atelier administrator.
 
 ## Catalogue
-The catalogue is stored in Supabase, not in the visitor's browser. The owner can create, edit, publish or unpublish products, set prices and stock, and upload product photography. Story, notes, mood, occasion and tags are supported by the backend schema for the detailed product presentation and discovery filters.
+The catalogue is stored in Supabase, not in the visitor's browser. The owner can create, edit, publish or unpublish products, set prices and stock, and upload product photography. Story, fragrance notes, ingredients, wearing guidance, volume, concentration, mood, occasion and tags are supported by the backend schema for the detailed product presentation and discovery filters.
 
 Do not publish a product until its name, price, description, availability and commercial details have been confirmed.
 
