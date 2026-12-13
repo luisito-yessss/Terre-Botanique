@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.resend-order-email]
 verify_jwt = true
+
+[functions.admin-login]
+verify_jwt = false

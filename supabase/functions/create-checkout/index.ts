@@ -90,7 +90,8 @@ Deno.serve(async (req) => {
       amount_total: subtotal,
       currency: "eur",
       payment_status: "pending",
-      fulfillment_status: "unfulfilled"
+      fulfillment_status: "unfulfilled",
+      locale
     }).select("id,order_number").single();
     if (orderError) throw orderError;
     const { error: itemsError } = await supabase.from("order_items").insert(snapshots.map(s => ({ ...s, order_id: order.id })));

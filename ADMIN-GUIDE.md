@@ -1,20 +1,27 @@
-# Terre Botanique — guide rapide de l'Atelier
+# Terre Botanique — owner Atelier guide
 
-L'Atelier est maintenant un panneau d'administration connecté à Supabase. Il ne faut pas saisir de mot de passe dans le code ou dans le navigateur pour contourner l'authentification.
+The Atelier is the private business dashboard for the store owner.
 
-## Accès
-Ouvrir la boutique, choisir Atelier, puis se connecter avec le compte propriétaire créé dans Supabase Auth. Ce compte doit être ajouté à la table public.admin_users par le propriétaire du projet. Les visiteurs et les comptes ordinaires n'ont pas accès aux fonctions d'administration.
+## Access
+Open the store and use the Atelier entry point. The rebuilt frontend uses a username and password. The username is configured as the Supabase Edge Function secret `OWNER_LOGIN_USERNAME`; the password belongs to the owner Supabase Auth account identified by `OWNER_LOGIN_EMAIL`.
+
+A successful sign-in also checks the user's membership in `public.admin_users`. An Auth account that is not explicitly authorised is not an Atelier administrator.
 
 ## Catalogue
-Dans Le catalogue, Leo peut créer une création, modifier les noms en français / espagnol / anglais, les descriptions, le type, la catégorie, le prix, la disponibilité, le stock côté base de données et la photographie ou une vidéo de campagne MP4 / WebM pour le hero. Enregistrer publie immédiatement la mise à jour pour les visiteurs. Les données sont stockées dans Supabase, pas uniquement dans le navigateur.
+The catalogue is stored in Supabase, not in the visitor's browser. The owner can create, edit, publish or unpublish products, set prices and stock, and upload product photography. Story, fragrance notes, ingredients, wearing guidance, volume, concentration, mood, occasion and tags are supported by the backend schema for the detailed product presentation and discovery filters.
 
-## Page d'accueil
-Dans La page d'accueil, personnaliser le titre, le texte du hero, l'histoire, le bandeau d'annonce dans les trois langues et l'image de campagne. Enregistrer publie les changements à l'échelle du site.
+Do not publish a product until its name, price, description, availability and commercial details have been confirmed.
 
-## Commandes
-Les commandes apparaissent après confirmation du paiement par le webhook Stripe. Leo peut consulter le numéro de commande, les articles, le total payé, les coordonnées de livraison et mettre à jour le statut de préparation / expédition. Le statut d'envoi d'e-mail apparaît aussi dans chaque fiche. Pour une commande payée, « Renvoyer le reçu » renvoie la confirmation au client et la notification détaillée à l'adresse propriétaire configurée dans Supabase.
+## Homepage
+Homepage content is stored in `public.site_settings`. The owner can update translated hero copy, story copy, the announcement bar, campaign image and campaign video. Saving a valid update publishes it for all visitors.
 
-## Mise en service
-Le backend nécessite la configuration Supabase et Stripe. Tant que les secrets de service et le tarif d'expédition ne sont pas renseignés, le bouton de paiement reste inactif ou le serveur refuse de créer une session. Voir SUPABASE-SETUP.md pour le guide complet.
+## Orders
+Only orders confirmed by the signed Stripe webhook are marked as paid. The owner can see the order number, products, quantity, total, customer contact, shipping address, email-delivery status and fulfilment status. The owner can retry customer and owner emails for paid orders.
 
-**Ne jamais publier de clé Supabase service-role, de clé secrète Stripe ou de clé e-mail dans le dépôt GitHub.** Les prix, descriptions détaillées, données légales et politiques de livraison doivent être confirmés par Leo.
+## Security
+- Never share the owner password.
+- Never put a Supabase service-role/secret key, Stripe secret key or Resend API key in the frontend.
+- Use Stripe test mode until the owner has completed the full test checklist.
+- Keep the Resend sender address on a domain verified by the business owner.
+
+For installation and first-time configuration, follow `SUPABASE-SETUP.md`.

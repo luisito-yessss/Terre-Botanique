@@ -60,7 +60,9 @@ Deno.serve(async (req) => {
           if (resendKey && emailFrom && (ownerEmail || order.customer_email)) {
             const rows = (order.order_items || []).map((item: any) => "<tr><td style='padding:8px;border-bottom:1px solid #ddd'>" + escapeHtml(item.product_name) + " × " + item.quantity + "</td><td style='padding:8px;text-align:right;border-bottom:1px solid #ddd'>" + money(item.line_total) + "</td></tr>").join("");
             const shippingText = address ? [address.name, address.address.line1, address.address.line2, address.address.postal_code, address.address.city, address.address.country].filter(Boolean).join(", ") : "No shipping address";
-            const locale = ["fr","es","en"].includes(session.metadata?.locale || "") ? session.metadata!.locale! : "fr";
+            const locale = ["fr","es","en"].includes(order.locale || session.metadata?.locale || "")
+              ? (order.locale || session.metadata!.locale!)
+              : "fr";
             const labels = {
               fr: { thanks: "Merci pour votre commande.", total: "Total", delivery: "Adresse de livraison", contact: "Contact", customerSubject: "Votre commande Terre Botanique — ", ownerSubject: "Nouvelle commande payée — " },
               es: { thanks: "Gracias por tu pedido.", total: "Total", delivery: "Dirección de entrega", contact: "Contacto", customerSubject: "Tu pedido Terre Botanique — ", ownerSubject: "Nuevo pedido pagado — " },
