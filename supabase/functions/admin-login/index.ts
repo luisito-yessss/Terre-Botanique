@@ -68,9 +68,14 @@ Deno.serve(async (req) => {
       return respond({ error: "Incorrect username or password." }, 401, allowedOrigin);
     }
 
-    const { data: isAdmin, error: roleError } = await authClient.rpc("is_admin");
+    // Verify the admin role with the freshly issued user JWT explicitly.
+    // The short-lived sign-in client does not persist a browser session.
+    const roleClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: "Bearer " + data.session.access_token } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: isAdmin, error: roleError } = await roleClient.rpc("is_admin");
     if (roleError || isAdmin !== true) {
-      await authClient.auth.signOut();
       return respond({ error: "This account is not authorised for the Atelier." }, 403, allowedOrigin);
     }
 
