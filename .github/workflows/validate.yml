@@ -33,3 +33,4 @@ jobs:
           deno check supabase/functions/stripe-webhook/index.ts
           deno check supabase/functions/newsletter/index.ts
           deno check supabase/functions/resend-order-email/index.ts
+          deno check supabase/functions/admin-login/index.ts
