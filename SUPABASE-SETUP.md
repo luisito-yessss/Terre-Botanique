@@ -172,7 +172,7 @@ Use Stripe test mode only and verify all of the following:
 - The owner can sign in to the Atelier with the configured username and password.
 - A non-admin account is refused.
 - Leo can edit a product name, description, price, category, stock and photograph.
-- Product story, notes, mood, occasion and tags are stored in the database.
+- Product story, fragrance notes, ingredients, wearing guidance, volume, concentration, mood, occasion and tags are stored in the database.
 - Leo can edit the home hero, story and announcement text; uploaded media is visible publicly.
 - A saved edit is visible in a separate browser after refreshing.
 - A multi-product basket creates a Stripe Checkout session with database prices, customer details and shipping.
